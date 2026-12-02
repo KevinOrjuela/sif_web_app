@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calculadora de Interés Simple</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f1f5f9;
+      color: #1e293b;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+    .card {
+      width: 100%;
+      max-width: 460px;
+      background: white;
+      padding: 28px;
+      border-radius: 16px;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, .10);
+    }
+    h1 { margin: 0 0 8px; color: #1d4ed8; font-size: 1.6rem; }
+    .intro { margin: 0 0 22px; color: #64748b; line-height: 1.5; }
+    label { display: block; margin: 14px 0 6px; font-weight: 600; }
+    input, select {
+      width: 100%; padding: 12px; border: 1px solid #cbd5e1;
+      border-radius: 8px; font-size: 1rem; background: white;
+    }
+    button {
+      width: 100%; margin-top: 20px; padding: 13px;
+      border: 0; border-radius: 8px; background: #2563eb;
+      color: white; font-size: 1rem; font-weight: 700; cursor: pointer;
+    }
+    button:hover { background: #1d4ed8; }
+    .result {
+      display: none; margin-top: 20px; padding: 16px;
+      border-radius: 10px; background: #eff6ff; line-height: 1.8;
+    }
+    .result strong { color: #1d4ed8; }
+    .formula { margin-top: 18px; font-size: .9rem; color: #64748b; text-align: center; }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <h1>Interés Simple</h1>
+    <p class="intro">Ingresa los datos para calcular el interés generado y el monto final.</p>
+
+    <form id="calculator">
+      <label for="capital">Capital inicial ($)</label>
+      <input id="capital" type="number" min="0" step="any" placeholder="Ej. 1000000" required>
+
+      <label for="rate">Tasa de interés anual (%)</label>
+      <input id="rate" type="number" min="0" step="any" placeholder="Ej. 5" required>
+
+      <label for="time">Tiempo</label>
+      <input id="time" type="number" min="0" step="any" placeholder="Ej. 2" required>
+
+      <label for="unit">Unidad de tiempo</label>
+      <select id="unit">
+        <option value="1">Años</option>
+        <option value="0.0833333333">Meses</option>
+        <option value="0.002739726">Días</option>
+      </select>
+
+      <button type="submit">Calcular interés</button>
+    </form>
+
+    <section id="result" class="result" aria-live="polite"></section>
+    <p class="formula">Fórmula: I = Capital × Tasa × Tiempo</p>
+  </main>
+
+  <script>
+    const form = document.getElementById('calculator');
+    const result = document.getElementById('result');
+    const money = new Intl.NumberFormat('es-CO', {
+      style: 'currency', currency: 'COP', maximumFractionDigits: 2
+    });
+
+    form.addEventListener('submit', function (event) {
+      event.preventDefault();
+      const capital = Number(document.getElementById('capital').value);
+      const rate = Number(document.getElementById('rate').value) / 100;
+      const time = Number(document.getElementById('time').value);
+      const unit = document.getElementById('unit').value;
+
+      if (capital < 0 || rate < 0 || time < 0 ||
+          !Number.isFinite(capital) || !Number.isFinite(rate) || !Number.isFinite(time)) {
+        result.style.display = 'block';
+        result.textContent = 'Por favor, ingresa valores válidos y no negativos.';
+        return;
+      }
+
+      const years = time * Number(unit);
+      const interest = capital * rate * years;
+      const total = capital + interest;
+
+      result.style.display = 'block';
+      result.innerHTML = `
+        <div>Interés generado: <strong>${money.format(interest)}</strong></div>
+        <div>Monto total: <strong>${money.format(total)}</strong></div>
+      `;
+    });
+  </script>
+</body>
+</html>
